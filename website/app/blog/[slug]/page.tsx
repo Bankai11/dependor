@@ -1,8 +1,3 @@
-// website/app/blog/[slug]/page.tsx
-//
-// Renders one content/blog/*.mdx post. Fenced code becomes a <CopyCommand>
-// with server-side Shiki highlighting; everything else goes through the
-// shared Markdown renderer with internal links as next/link.
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -13,7 +8,7 @@ import { formatDate } from '@/lib/format-date';
 import { highlight, type HighlightLanguage } from '@/lib/highlight';
 import { parseBlocks, renderBlocks } from '@/lib/markdown';
 
-/** Only posts that exist at build time; anything else is a 404, not a runtime render. */
+// unknown slugs 404 instead of rendering at request time
 export const dynamicParams = false;
 
 export function generateStaticParams() {
@@ -28,7 +23,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   if (!post) return {};
 
   return {
-    // `absolute` bypasses the "%s | Wireup" template so the title tag is exactly the front-matter title.
+    // absolute skips the "%s | Wireup" title template
     title: { absolute: post.title },
     description: post.description,
     alternates: { canonical: post.canonical },
@@ -51,7 +46,6 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   };
 }
 
-/** Map a fence label onto the grammars lib/highlight.ts loads. */
 function toLanguage(fence: string): HighlightLanguage {
   return /^(sh|bash|shell|zsh)$/.test(fence) ? 'bash' : 'text';
 }
@@ -102,7 +96,7 @@ export default async function BlogPostPage({ params }: { params: Params }) {
     <main id="main" className="mx-auto w-full max-w-3xl px-4 py-16 sm:px-6">
       <script
         type="application/ld+json"
-        // Escaping "<" keeps a closing tag inside the data from ending the script early.
+        // escape "<" so a closing tag in the data can't end the script early
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
       />
 

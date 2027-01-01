@@ -1,14 +1,4 @@
-// website/lib/markdown.tsx
-//
-// A deliberately small Markdown renderer covering exactly the constructs used
-// by dependor-di/THREAT_MODEL.md and SECURITY.md: ATX headings, paragraphs,
-// bullet and numbered lists (with task items and indented continuations),
-// pipe tables, fenced code, block quotes, horizontal rules, HTML comments,
-// and inline code / bold / italic / links / autolinks.
-//
-// TODO: if the docs grow beyond this subset, the smallest real option is
-// `@next/mdx` (first-party, no extra runtime). It was not added because the
-// brief forbids new runtime dependencies without sign-off.
+// TODO: move to @next/mdx if the docs outgrow this Markdown subset
 import Link from 'next/link';
 import { Fragment, type ReactNode } from 'react';
 
@@ -28,10 +18,7 @@ const INLINE = /(`[^`]+`)|(\*\*[^*]+\*\*)|(\*[^*\s][^*]*\*)|(\[[^\]]+\]\([^)\s]+
 const linkClass = 'underline underline-offset-4 decoration-foreground/40 hover:decoration-foreground';
 
 export interface InlineOptions {
-  /**
-   * Open external links in a new tab. The /security routes keep the default
-   * (true); long-form articles pass false so every link opens in place.
-   */
+  /** Open external links in a new tab. */
   newTab?: boolean;
 }
 
@@ -56,7 +43,6 @@ function MarkdownLink({ href, children, newTab = true }: { href: string; childre
   );
 }
 
-/** Render a single line of Markdown inline syntax. */
 export function renderInline(text: string, options: InlineOptions = {}): ReactNode {
   const nodes: ReactNode[] = [];
   let last = 0;
@@ -118,7 +104,7 @@ export type Block =
 
 const LIST_MARKER = /^(\s*)([-*]|\d+\.) (.+)$/;
 
-/** Split a document into blocks. HTML comments and MDX brace-slash-star comments are dropped. */
+/** HTML and MDX comments are dropped. */
 export function parseBlocks(markdown: string): Block[] {
   const lines = markdown
     .replace(/<!--[\s\S]*?-->/g, '')
@@ -239,22 +225,14 @@ const headingClass: Record<number, string> = {
 };
 
 export interface RenderOptions extends InlineOptions {
-  /**
-   * Replace the default `<pre>` for fenced code, for example with a
-   * highlighted copy block. The returned node is keyed by the caller.
-   */
+  /** Replaces the default `<pre>` for fenced code. The caller keys the node. */
   renderCode?: (block: CodeBlock, index: number) => ReactNode;
 }
 
-/**
- * Render a Markdown document to React elements. Headings get ids from
- * {@link slugify} so in-page anchors from other routes resolve.
- */
 export function renderMarkdown(markdown: string, options: RenderOptions = {}): ReactNode {
   return renderBlocks(parseBlocks(markdown), options);
 }
 
-/** Render already-parsed blocks; lets callers pre-process code blocks asynchronously. */
 export function renderBlocks(blocks: Block[], options: RenderOptions = {}): ReactNode {
   return blocks.map((block, index) => {
     switch (block.type) {

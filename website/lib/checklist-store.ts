@@ -1,9 +1,4 @@
-// website/lib/checklist-store.ts
-//
-// A tiny localStorage-backed store for "which items are ticked", exposed to
-// React through useSyncExternalStore. The server snapshot is always empty, so
-// SSR and hydration render an unticked list and the client re-renders with
-// the stored state immediately afterwards, without a setState-in-effect.
+// server snapshot is always empty: hydration renders unticked, then the client re-renders from storage
 import { useCallback, useSyncExternalStore } from 'react';
 
 interface StoredState {
@@ -101,10 +96,6 @@ function storeFor(key: string): Store {
   return store;
 }
 
-/**
- * Ticked ids persisted under `key`, plus a toggle and a reset. Safe to call
- * during SSR; the server always sees an empty list.
- */
 export function useStoredChecklist(key: string): {
   checked: readonly string[];
   toggle: (id: string) => void;

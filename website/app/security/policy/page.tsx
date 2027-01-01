@@ -1,7 +1,3 @@
-// website/app/security/policy/page.tsx
-//
-// Renders dependor-di/SECURITY.md in full, including its TODO placeholder
-// for the disclosure email. The placeholder is deliberately not hidden.
 import type { Metadata } from 'next';
 import Link from 'next/link';
 

@@ -1,4 +1,3 @@
-// website/app/security/opengraph-image.tsx
 import { ImageResponse } from 'next/og';
 
 export const alt = 'Verify Wireup yourself. Published with SLSA provenance.';

@@ -1,32 +1,10 @@
-/**
- * Definition builders: `asValue`, `asFunction`, `asClass`.
- *
- * A definition is an immutable description of *how* to produce a service. It
- * holds no instances and no container state. Each builder method returns a
- * new frozen object so definitions can be shared between containers safely.
- *
- * @module
- */
-
 import { InvalidDefinitionError } from './errors.js';
 import type { Constructor, Definition, DefinitionKind, Factory, Lifetime } from './types.js';
 
-/**
- * Keys that must never be used as service names. Using them as property keys
- * on an ordinary object would walk or alter the prototype chain.
- *
- * SECURITY-SENSITIVE: this list is the prototype-pollution guard for every
- * place a user-supplied string becomes an object key.
- */
+// Prototype-pollution guard: service names end up as object keys.
 const FORBIDDEN_NAMES: ReadonlySet<string> = new Set(['__proto__', 'constructor', 'prototype']);
 
-/**
- * Validate that `name` is usable as a service name.
- *
- * @throws {InvalidDefinitionError} if `name` is not a non-empty string or is
- *   a forbidden prototype key.
- * @internal
- */
+/** @internal */
 export function assertValidServiceName(name: unknown): asserts name is string {
   if (typeof name !== 'string' || name.length === 0) {
     throw new InvalidDefinitionError(
@@ -44,10 +22,6 @@ function describe(value: unknown): string {
   return typeof value;
 }
 
-/**
- * The single concrete implementation behind every definition. The class is
- * not exported; the container recognises definitions with `isDefinition`.
- */
 class DefinitionImpl<T> implements Definition<T> {
   readonly kind: DefinitionKind;
   readonly lifetime: Lifetime;
@@ -90,10 +64,7 @@ class DefinitionImpl<T> implements Definition<T> {
 }
 
 /**
- * Whether `candidate` was produced by one of this module's builders.
- *
- * Uses `instanceof` against the private class, so a look-alike object cannot
- * be smuggled in as a definition.
+ * `instanceof` against the unexported class, so a look-alike object is rejected.
  *
  * @internal
  */
@@ -101,29 +72,14 @@ export function isDefinition(candidate: unknown): candidate is Definition<unknow
   return candidate instanceof DefinitionImpl;
 }
 
-/**
- * Register a literal value. The value is returned as-is on every resolution
- * and is therefore always a singleton.
- *
- * @example
- * ```ts
- * const config = asValue({ port: 3000 });
- * ```
- */
+/** Always a singleton; the value is returned as-is. */
 export function asValue<T>(value: T): Definition<T> {
   return new DefinitionImpl<T>('value', 'singleton', [], () => value);
 }
 
 /**
- * Register a factory function. Dependencies declared with `dependsOn` are
- * passed positionally as arguments. Transient by default.
+ * Transient by default. Dependencies are passed positionally.
  *
- * @example
- * ```ts
- * const logger = asFunction((config: Config) => createLogger(config.level))
- *   .dependsOn('config')
- *   .singleton();
- * ```
  * @throws {InvalidDefinitionError} if `factory` is not a function.
  */
 export function asFunction<T, Args extends readonly unknown[]>(
@@ -136,13 +92,8 @@ export function asFunction<T, Args extends readonly unknown[]>(
 }
 
 /**
- * Register a class. Dependencies declared with `dependsOn` are passed
- * positionally to the constructor. Transient by default.
+ * Transient by default. Dependencies are passed positionally to the constructor.
  *
- * @example
- * ```ts
- * const userService = asClass(UserService).dependsOn('userRepository').singleton();
- * ```
  * @throws {InvalidDefinitionError} if `Class` is not a function.
  */
 export function asClass<T, Args extends readonly unknown[]>(

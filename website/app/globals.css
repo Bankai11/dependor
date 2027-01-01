@@ -131,10 +131,7 @@
   }
 }
 
-/*
- * Reveal animation for the threat-model cards (components/security/Reveal.tsx).
- * 180ms, staggered by --reveal-index, capped at 160ms, off under reduced motion.
- */
+/* card reveal for components/security/Reveal.tsx */
 @media (prefers-reduced-motion: no-preference) {
   .reveal {
     animation: reveal 180ms ease-out both;
@@ -148,10 +145,7 @@
   }
 }
 
-/*
- * Shiki emits both themes as CSS variables (defaultColor: false in
- * lib/highlight.ts). Pick the set that matches the OS colour scheme.
- */
+/* shiki emits both themes as CSS variables (defaultColor: false), pick by OS scheme */
 .shiki,
 .shiki span {
   color: var(--shiki-light);

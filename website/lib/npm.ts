@@ -1,16 +1,9 @@
-// website/lib/npm.ts
-//
-// Server-only helpers that talk to registry.npmjs.org. Every exported function
-// catches its own errors and returns a `Result<T>` union so a registry hiccup
-// can never crash a page. Nothing here is imported by client components; the
-// `server-only` import makes that a build error rather than a convention.
 import 'server-only';
 
 import { createPublicKey, verify as cryptoVerify } from 'node:crypto';
 
 export const REGISTRY_URL = 'https://registry.npmjs.org';
 
-/** How long Next.js caches each registry response, in seconds. */
 export const REGISTRY_REVALIDATE_SECONDS = 3600;
 
 export type Result<T> = { ok: true; data: T } | { ok: false; error: string };
@@ -18,49 +11,29 @@ export type Result<T> = { ok: true; data: T } | { ok: false; error: string };
 export interface RegistryLatest {
   name: string;
   version: string;
-  /** `dist.integrity`, a Subresource Integrity string (`sha512-...`). */
   integrity: string | null;
-  /** `dist.tarball`, the URL the registry serves the package from. */
   tarball: string | null;
-  /** ISO 8601 publish time from the packument's `time[version]`, if present. */
   publishedAt: string | null;
-  /** `dist.attestations.url`, present only when the version was published with provenance. */
   attestationsUrl: string | null;
-  /** `dist.attestations.provenance.predicateType`, if present. */
   provenancePredicateType: string | null;
 }
 
 export interface ProvenanceStatus {
-  /**
-   * `true` when a SLSA provenance attestation exists for the version AND, if
-   * `expectedRepository` was supplied, the attestation's source repository
-   * matches it. This is a claim-level check of the attestation's contents. It
-   * is NOT a cryptographic verification of the Sigstore bundle; that is what
-   * `npm audit signatures` does.
-   */
+  /** Claim-level check of the attestation contents, not Sigstore verification. */
   verified: boolean;
-  /** Number of attestations the registry returned (provenance + publish). */
   count: number;
-  /** Links a human can open: the attestation document and Rekor log entries. */
   urls: string[];
-  /** `https://github.com/<owner>/<repo>` from the provenance predicate, if present. */
   sourceRepository: string | null;
-  /** Workflow file path inside the repo, e.g. `.github/workflows/publish.yml`. */
   workflowPath: string | null;
-  /** The GitHub Actions run that produced the tarball, if recorded. */
   runUrl: string | null;
-  /** The git commit the build resolved, if recorded. */
   commit: string | null;
-  /** All `predicateType` values seen, verbatim. */
   predicateTypes: string[];
 }
 
 export interface SignatureStatus {
-  /** Signatures that cryptographically verify against the registry's published keys. */
   verified: number;
   /** 1 when the version has no `dist.signatures` at all, otherwise 0. */
   missing: number;
-  /** Signatures whose key is unknown, expired before publish, or whose ECDSA check fails. */
   invalid: number;
 }
 
@@ -126,12 +99,7 @@ async function fetchPublishedAt(pkg: string, version: string): Promise<string | 
   return time ? asString(time[version]) : null;
 }
 
-/**
- * Resolve the `latest` dist-tag of a package plus its publish time.
- *
- * Two requests: `/{pkg}/latest` for the version document and `/{pkg}` (the
- * packument) for the `time` map, which the version document does not carry.
- */
+// the version document has no `time` map, so the publish time needs the packument too
 export async function getLatestVersion(pkg: string): Promise<Result<RegistryLatest>> {
   try {
     const latest = await fetchJson(`${REGISTRY_URL}/${encodePackageName(pkg)}/latest`);
@@ -198,17 +166,7 @@ function normalizeRepository(url: string): string {
     .toLowerCase();
 }
 
-/**
- * Look up the Sigstore attestations npm stores for a published version.
- *
- * A 404 means "no attestations" and is reported as `{ ok: true, verified: false }`,
- * not as an error. Only transport failures produce `ok: false`.
- *
- * @param options.expectedRepository - `https://github.com/owner/repo`; when given,
- *   `verified` additionally requires the provenance predicate to name it.
- * @param options.attestationsUrl - `dist.attestations.url` from the version
- *   document, preferred over the constructed URL when available.
- */
+// a 404 means no attestations: ok with verified false, not an error
 export async function getProvenance(
   pkg: string,
   version: string,
@@ -286,12 +244,7 @@ export async function getProvenance(
   }
 }
 
-/**
- * Verify one registry signature. The registry signs the string
- * `"<name>@<version>:<integrity>"` with ECDSA P-256 / SHA-256 and publishes
- * the SPKI public key at `/-/npm/v1/keys`. This is the same check
- * `npm audit signatures` performs for registry signatures.
- */
+// the registry signs "<name>@<version>:<integrity>" with ECDSA P-256 / SHA-256
 export function verifyRegistrySignature(
   spkiBase64: string,
   message: string,
@@ -314,14 +267,7 @@ export function verifyRegistrySignature(
   }
 }
 
-/**
- * Count verified, missing and invalid registry signatures for a version.
- *
- * Three cached requests: the registry key set, the version document (for
- * `dist.signatures` and `dist.integrity`) and the packument (for the publish
- * time, used to reject keys that had already expired when the version was
- * published).
- */
+// publish time is fetched to reject keys that had already expired at publish
 export async function getSignatures(pkg: string, version: string): Promise<Result<SignatureStatus>> {
   try {
     const [keysResponse, versionResponse, publishedAt] = await Promise.all([

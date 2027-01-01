@@ -3,11 +3,7 @@ import { Geist, Geist_Mono } from 'next/font/google';
 
 import './globals.css';
 
-// `display: optional` means a slow first visit renders the metric-matched
-// fallback instead of swapping fonts mid-paint, which keeps CLS at zero and
-// Speed Index close to first paint. Subsequent visits use the cached font.
-// shadcn's theme reads `--font-sans` (see app/globals.css), so the variable
-// must be named exactly that or the whole site silently falls back to serif.
+// display: optional avoids a mid-paint font swap. shadcn's theme reads --font-sans, so keep that name.
 const geistSans = Geist({
   variable: '--font-sans',
   subsets: ['latin'],

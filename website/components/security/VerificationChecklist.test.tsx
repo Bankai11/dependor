@@ -1,8 +1,4 @@
-// website/components/security/VerificationChecklist.test.tsx
-//
-// TODO(e2e): add a Playwright spec that loads /security in a real browser,
-// ticks a step, reloads, and asserts the tick survived. This file covers the
-// component in jsdom only.
+// TODO(e2e): Playwright spec that ticks a step, reloads and checks the tick survived
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 

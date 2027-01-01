@@ -1,8 +1,3 @@
-// website/components/security/ProvenanceBadge.tsx
-//
-// Async server component. Calls the registry helpers (never from the client)
-// and renders three status pills. The skeleton below reserves identical
-// dimensions so the hero does not shift when the data streams in.
 import { CheckCircle2Icon, MinusIcon, TriangleAlertIcon, XCircleIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 
@@ -57,7 +52,6 @@ function relativeTime(iso: string): string {
 }
 
 export interface ProvenanceBadgeProps {
-  /** Exact npm package name. */
   pkg: string;
   /** `https://github.com/owner/repo` the provenance must name to count as verified. */
   expectedRepository: string;

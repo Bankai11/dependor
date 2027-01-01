@@ -1,7 +1,3 @@
-// website/app/security/page.tsx
-//
-// The package name (@wireupjs/core) is read from dependor-di/package.json via
-// getPackageMeta(); nothing below hardcodes it, so a rename is a one-file change.
 import { ArrowDownIcon, ArrowRightIcon, TriangleAlertIcon } from 'lucide-react';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
@@ -28,7 +24,6 @@ const DOCS = {
   trustedPublishing: 'https://docs.npmjs.com/trusted-publishers',
 };
 
-/** The five cards the brief asks for, mapped onto THREAT_MODEL.md sections. */
 const CARD_PLAN: { id: string; name: string; section: string; mitigationRow: number }[] = [
   { id: 'typosquatting', name: 'Typosquatting / name confusion', section: '2.2', mitigationRow: 1 },
   { id: 'account-takeover', name: 'Maintainer account takeover', section: '2.1', mitigationRow: 0 },
@@ -43,8 +38,7 @@ export default async function SecurityPage() {
   const policy = getDisclosurePolicy();
   const latest = await getLatestVersion(meta.name);
 
-  // Commands use the live version when the registry has one, otherwise the
-  // README's literal <version> placeholder. Nothing is guessed.
+  // no live version: fall back to the README's literal <version> placeholder
   const version = latest.ok ? latest.data.version : '<version>';
   const unscoped = meta.name.replace(/^@/, '').replace('/', '-');
   const tarball = `${unscoped}-${version}.tgz`;
@@ -55,7 +49,6 @@ export default async function SecurityPage() {
 
   const code = async (text: string) => ({ code: text, html: await highlight(text) });
 
-  // Step copy is Markdown inline syntax, rendered by the client component.
   const steps: ChecklistStep[] = [
     {
       id: 'step-1',
@@ -172,7 +165,6 @@ export default async function SecurityPage() {
 
   return (
     <main id="main" className="mx-auto w-full max-w-6xl px-4 pb-24 sm:px-6">
-      {/* A. Hero */}
       <section className="grid items-start gap-10 py-16 lg:grid-cols-[1fr_auto] lg:py-24">
         <div className="max-w-2xl">
           <p className="font-mono text-sm text-muted-foreground">
@@ -204,7 +196,6 @@ export default async function SecurityPage() {
           </div>
         </div>
 
-        {/* B. Live provenance badge; space is reserved by the skeleton. */}
         <div className="min-h-[13.5rem] lg:w-sm">
           <Suspense fallback={<ProvenanceBadgeSkeleton />}>
             <ProvenanceBadge pkg={meta.name} expectedRepository={meta.repositoryUrl} />
@@ -212,7 +203,6 @@ export default async function SecurityPage() {
         </div>
       </section>
 
-      {/* C. Verification checklist */}
       <Section
         id="checklist"
         eyebrow="Verification"
@@ -230,7 +220,6 @@ export default async function SecurityPage() {
         <VerificationChecklist steps={steps} />
       </Section>
 
-      {/* D. Threat model grid */}
       <Section
         id="threat-model"
         eyebrow="Threat model"
@@ -253,7 +242,6 @@ export default async function SecurityPage() {
         />
       </Section>
 
-      {/* E. The honest caveat */}
       <Section id="caveat" eyebrow="Read this before trusting any badge" title="Provenance is not security">
         <Alert className="border-amber-600/40 bg-amber-50 text-amber-950 dark:border-amber-400/40 dark:bg-amber-950/40 dark:text-amber-50 [&_a]:text-current">
           <TriangleAlertIcon aria-hidden="true" />
@@ -288,7 +276,6 @@ export default async function SecurityPage() {
         </p>
       </Section>
 
-      {/* F. Consumer checklist before adopting a new version */}
       <Section
         id="adoption"
         eyebrow="Before you upgrade"
@@ -309,7 +296,6 @@ export default async function SecurityPage() {
         <AdoptionChecklist items={adoptionItems} />
       </Section>
 
-      {/* G. Footer CTA */}
       <section className="mt-20 rounded-xl border bg-muted/30 p-6 sm:p-8">
         <h2 className="text-xl font-semibold tracking-tight">See something wrong?</h2>
         <p className="mt-2 leading-7 text-muted-foreground">

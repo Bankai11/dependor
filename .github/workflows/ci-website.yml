@@ -1,8 +1,6 @@
 name: ci-website
 
-# Lint, typecheck, build and test the Wireup site in website/. The build reads
-# ../dependor-di/{README,SECURITY,THREAT_MODEL}.md and package.json, so a
-# library change can also break this; those paths are included in the filter.
+# The site build reads dependor-di's markdown and package.json, hence the extra paths.
 on:
   push:
     branches: [main]

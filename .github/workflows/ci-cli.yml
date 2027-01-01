@@ -1,10 +1,6 @@
 name: ci-cli
 
-# Smoke-tests the Dependor CLI at the repo root (bin/dependor.js + lib/).
-# The library and website have their own workflows (ci-library.yml,
-# ci-website.yml). Path filters are workflow-level in GitHub Actions and
-# ci-library runs on every push to main, so a CLI job there could not be
-# path-filtered without a third-party action; hence a separate file.
+# Separate from ci-library so it can be path-filtered.
 on:
   push:
     branches: [main]
@@ -36,11 +32,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # engines says >= 18; cover the two active LTS lines with the same
-        # exact pins ci-library.yml uses.
+        # keep in sync with ci-library.yml
         node: ["22.23.4", "24.22.2"]
     env:
-      # Deterministic plain-text output for the greps below (chalk honours this).
+      # the greps below need uncoloured output
       FORCE_COLOR: "0"
     steps:
       - name: Checkout
@@ -55,9 +50,6 @@ jobs:
           cache: npm
           cache-dependency-path: package-lock.json
 
-      # Lockfile-exact install; --ignore-scripts refuses lifecycle scripts from
-      # the dependency tree (none are expected: the lockfile has zero
-      # hasInstallScript entries).
       - name: Install (lockfile only, no lifecycle scripts)
         run: npm ci --ignore-scripts
 
@@ -83,9 +75,7 @@ jobs:
             echo "::error::expected a non-zero exit for an unknown package"; exit 1
           fi
 
-      # Representative analysis against the live registry. GitHub API lookups
-      # inside the scorer are best-effort (failures are swallowed), so this
-      # only needs registry.npmjs.org to be reachable.
+      # hits the live registry; GitHub API lookups in the scorer are best-effort
       - name: Representative analysis (left-pad)
         run: |
           node bin/dependor.js check left-pad | tee analysis.txt

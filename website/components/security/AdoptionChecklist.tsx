@@ -1,4 +1,3 @@
-// website/components/security/AdoptionChecklist.tsx
 'use client';
 
 import { RotateCcwIcon } from 'lucide-react';
@@ -12,15 +11,10 @@ export const ADOPTION_STORAGE_KEY = 'wireup:security-adoption-checklist:v1';
 
 export interface AdoptionItem {
   id: string;
-  /** The verbatim THREAT_MODEL.md task item, Markdown inline syntax. */
   content: string;
 }
 
-/**
- * The pre-upgrade checklist from THREAT_MODEL.md as tickable items. State is
- * kept separately from the verification checklist because the two are done
- * at different times (once per release vs once per upgrade PR).
- */
+// own storage key: this list is done per upgrade PR, the verification one per release
 export function AdoptionChecklist({ items }: { items: AdoptionItem[] }) {
   const { checked, toggle, reset } = useStoredChecklist(ADOPTION_STORAGE_KEY);
 

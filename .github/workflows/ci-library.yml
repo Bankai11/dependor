@@ -1,14 +1,10 @@
 name: ci-library
 
-# Runs the @wireupjs/core library checks. The library lives in dependor-di/ of
-# this monorepo, so every job sets that as its working directory and the
-# npm cache keys off dependor-di/package-lock.json.
 on:
   push:
     branches: [main]
   pull_request:
 
-# Least privilege: CI only needs to read the repository.
 permissions:
   contents: read
 
@@ -17,8 +13,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  # Exact pin (SECURITY-SENSITIVE): a floating "24.x" would let a new Node
-  # release silently change the toolchain that validates releases.
+  # exact pin so a new Node release can't change the toolchain under us
   NODE_VERSION: "24.22.2"
 
 jobs:
@@ -31,9 +26,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # The library targets Node >= 18 (see engines + tsup target), but the
-        # test toolchain (Vitest 5) needs Node >= 22.12, so the matrix covers
-        # the two active LTS lines.
+        # library targets Node >= 18, but Vitest 5 needs >= 22.12
         node: ["22.23.4", "24.22.2"]
     steps:
       - name: Checkout
@@ -48,10 +41,7 @@ jobs:
           cache: npm
           cache-dependency-path: dependor-di/package-lock.json
 
-      # `npm ci` installs exactly what package-lock.json says and fails if the
-      # lockfile and package.json disagree. `--ignore-scripts` refuses to run
-      # any lifecycle script from devDependencies (SECURITY-SENSITIVE: this
-      # neutralises malicious postinstall hooks in the dev toolchain).
+      # --ignore-scripts: no postinstall hooks from the dev toolchain
       - name: Install (lockfile only, no lifecycle scripts)
         run: npm ci --ignore-scripts
 
@@ -75,8 +65,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: coverage-lcov
-          # Artifact paths resolve against the workspace root, not the job's
-          # working-directory.
+          # artifact paths ignore working-directory
           path: dependor-di/coverage/lcov.info
           retention-days: 14
 
@@ -102,7 +91,6 @@ jobs:
       - name: Install (lockfile only, no lifecycle scripts)
         run: npm ci --ignore-scripts
 
-      # Fails the build on any high or critical advisory in the dev tree.
       - name: npm audit (fail on high/critical)
         run: npm audit --audit-level=high
 

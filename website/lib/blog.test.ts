@@ -1,17 +1,10 @@
-// website/lib/blog.test.ts
-//
-// Two jobs: unit-test the loader, and act as the content lint for the posts
-// in content/blog/. The copy rules below come from the brief for the
-// provenance post (no emoji, no exclamation marks, word budget, thesis
-// sentence, link counts). Keeping them in a test means `npm test` fails if a
-// future edit drifts.
+// doubles as the content lint for content/blog/*.mdx
 import { describe, expect, it } from 'vitest';
 
 import { getAllPosts, getPost, loadPost } from './blog';
 
 const posts = getAllPosts();
 
-/** Body text with code fences, comments and link URLs removed. */
 function prose(body: string): string {
   return body
     .replace(/\{\/\*[\s\S]*?\*\/\}/g, '')
@@ -76,8 +69,7 @@ describe('content/blog', () => {
     expect(text, 'no exclamation marks').not.toMatch(/!/);
     expect(text, 'no emoji').not.toMatch(/\p{Extended_Pictographic}/u);
     expect(text, 'no marketing superlatives').not.toMatch(/game-changer|revolutioni[sz]e/i);
-    // Bare `dependor` is a different npm package; only the scoped name, the
-    // GitHub slug and the tarball basename may contain the word.
+    // bare `dependor` is a different npm package
     expect(text, 'no bare package name').not.toMatch(/(?<![@/\-\w])dependor(?![\w\-/])/);
   });
 });

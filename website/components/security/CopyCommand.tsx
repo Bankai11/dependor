@@ -1,4 +1,3 @@
-// website/components/security/CopyCommand.tsx
 'use client';
 
 import { CheckIcon, CopyIcon } from 'lucide-react';
@@ -7,22 +6,13 @@ import { useEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
 
 export interface CopyCommandProps {
-  /** The raw command, used for the clipboard and the accessible name. */
   code: string;
-  /** Pre-highlighted HTML produced on the server by `lib/highlight.ts`. */
   html: string;
-  /** Language label shown in the corner. Always set; defaults to `sh`. */
   lang?: string;
-  /** Verb for the button's accessible name, e.g. "Copy output" for a result block. */
   copyLabel?: string;
   className?: string;
 }
 
-/**
- * A code block with a copy button. Highlighting happens on the server; this
- * component only owns the clipboard interaction. The button is visually
- * quiet until hover or focus but is always in the tab order.
- */
 export function CopyCommand({ code, html, lang = 'sh', copyLabel = 'Copy command', className }: CopyCommandProps) {
   const [copied, setCopied] = useState(false);
   const timeout = useRef<ReturnType<typeof setTimeout> | null>(null);

@@ -1,9 +1,3 @@
-# Weekly automated dependency updates for the three projects in this monorepo
-# plus the GitHub Actions used by the workflows.
-#
-# Updates land as pull requests, which run ci-library.yml / ci-website.yml and
-# dependency-review.yml (vulnerability gate + Socket scan) before a human
-# merges them. Nothing is auto-merged.
 version: 2
 updates:
   - package-ecosystem: npm

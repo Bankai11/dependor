@@ -1,15 +1,9 @@
-// website/lib/frontmatter.ts
-//
-// Minimal front-matter reader for content/blog/*.mdx. It understands exactly
-// the subset the posts use: `key: value` lines where the value is a bare
-// scalar, a double- or single-quoted string, or a JSON array. There is no YAML
-// dependency because the brief forbids new runtime dependencies.
+// not YAML: only `key: value` lines with a bare scalar, a quoted string or a JSON array
 
 export type FrontmatterValue = string | string[];
 
 export interface ParsedFrontmatter {
   data: Record<string, FrontmatterValue>;
-  /** The document with the front-matter block removed. */
   body: string;
 }
 

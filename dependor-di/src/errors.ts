@@ -1,17 +1,5 @@
-/**
- * Error types thrown by dependor.
- *
- * All errors extend {@link DependorError}, so consumers can catch the whole
- * family with a single `instanceof` check. Factory and constructor errors are
- * **not** wrapped; they propagate exactly as thrown so stack traces and
- * `instanceof` checks against the consumer's own error classes keep working.
- *
- * @module
- */
+// Factory and constructor errors are never wrapped in these; they propagate as thrown.
 
-/**
- * Base class for every error raised by dependor itself.
- */
 export class DependorError extends Error {
   constructor(message: string) {
     super(message);
@@ -19,12 +7,6 @@ export class DependorError extends Error {
   }
 }
 
-/**
- * Thrown when a definition is malformed: a non-function passed to
- * `asFunction`/`asClass`, an invalid or forbidden service name, a lifetime
- * change on a value definition, or a definitions map that is not a plain
- * object.
- */
 export class InvalidDefinitionError extends DependorError {
   constructor(message: string) {
     super(message);
@@ -32,15 +14,10 @@ export class InvalidDefinitionError extends DependorError {
   }
 }
 
-/**
- * Thrown when a service name is requested or declared as a dependency but no
- * definition with that name exists.
- */
 export class UnknownDependencyError extends DependorError {
-  /** The missing service name. */
   readonly dependency: string;
 
-  /** The service that declared the dependency, or `undefined` for a direct `inject` call. */
+  /** `undefined` when the name came from a direct `inject` call. */
   readonly requestedBy: string | undefined;
 
   constructor(dependency: string, requestedBy?: string) {
@@ -52,13 +29,8 @@ export class UnknownDependencyError extends DependorError {
   }
 }
 
-/**
- * Thrown when the dependency graph contains a cycle. The `path` property
- * lists the services on the cycle, starting and ending with the same name,
- * e.g. `['a', 'b', 'c', 'a']`.
- */
 export class CircularDependencyError extends DependorError {
-  /** The cycle, as a closed path of service names. */
+  /** Closed path, e.g. `['a', 'b', 'c', 'a']`. */
   readonly path: readonly string[];
 
   constructor(path: readonly string[]) {

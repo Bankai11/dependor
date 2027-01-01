@@ -1,7 +1,3 @@
-// website/app/security/threat-model/page.tsx
-//
-// Renders dependor-di/THREAT_MODEL.md in full. Heading ids come from the
-// same slugify() the /security cards link to.
 import type { Metadata } from 'next';
 import Link from 'next/link';
 

@@ -1,11 +1,4 @@
-// website/lib/blog.ts
-//
-// Build-time reader for content/blog/*.mdx. Posts are rendered by
-// lib/markdown.tsx, the same renderer the /security routes use for the
-// package docs, so the content must stay inside its Markdown subset: no JSX,
-// no expressions. The .mdx extension is kept so the files are valid MDX as
-// well and can move to @next/mdx without rewriting if JSX in content is ever
-// needed. (That would be a new dependency; the brief says ask first.)
+// posts must stay inside lib/markdown.tsx's subset: no JSX, no expressions
 import 'server-only';
 
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
@@ -23,17 +16,13 @@ export interface Post {
   date: string;
   author: string;
   tags: string[];
-  /** Absolute canonical URL. */
   canonical: string;
-  /** Site-relative path of the Open Graph image. */
   ogImage: string;
-  /** Markdown body with front matter removed. */
   body: string;
 }
 
 const REQUIRED = ['title', 'description', 'date', 'author', 'canonical', 'ogImage'] as const;
 
-/** Turn a post source file into a Post, failing loudly on missing fields. */
 export function loadPost(slug: string, source: string): Post {
   const { data, body } = parseFrontmatter(source);
 

@@ -1,12 +1,3 @@
-/**
- * Integration test: a small fake application wired entirely through the
- * container.
- *
- *   config ─┐
- *           ├─▶ database (singleton) ─▶ userRepository ─▶ userService ─▶ userRouter
- *   logger ─┘                                                  ▲
- *                                                              └── logger
- */
 import { describe, expect, it } from 'vitest';
 
 import { asClass, asFunction, asValue, createContainer } from '../src/index.js';

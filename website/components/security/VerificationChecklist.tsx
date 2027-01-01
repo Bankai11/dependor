@@ -1,4 +1,3 @@
-// website/components/security/VerificationChecklist.tsx
 'use client';
 
 import { ChevronDownIcon, ExternalLinkIcon, RotateCcwIcon } from 'lucide-react';
@@ -10,10 +9,7 @@ import { useStoredChecklist } from '@/lib/checklist-store';
 import { renderInline } from '@/lib/markdown';
 import { cn } from '@/lib/utils';
 
-/**
- * Versioned so a future change to step ids can start from a clean slate
- * instead of showing stale ticks against renumbered steps.
- */
+// bump the version when step ids change so stale ticks are dropped
 export const CHECKLIST_STORAGE_KEY = 'wireup:security-checklist:v1';
 
 export interface ChecklistCommand {
@@ -26,17 +22,10 @@ export interface ChecklistStep {
   id: string;
   number: number;
   title: string;
-  /**
-   * Short framing sentence shown above the command. Markdown inline syntax
-   * (code spans, bold, links). Strings rather than React nodes keep the
-   * serialized RSC payload small; they are rendered on the client with the
-   * same `renderInline` the server uses.
-   */
+  /** Markdown inline. Strings, not React nodes, to keep the RSC payload small. */
   intro?: string;
   commands: ChecklistCommand[];
-  /** What a passing result looks like (Markdown inline). */
   expected: string;
-  /** What a failing result means (Markdown inline). */
   redFlag: string;
   docs: { href: string; label: string; external?: boolean };
 }
@@ -74,11 +63,7 @@ export function ProgressRing({ done, total }: { done: number; total: number }) {
 
 export interface VerificationChecklistProps {
   steps: ChecklistStep[];
-  /**
-   * Step ids expanded on first render. Defaults to none: every collapsed
-   * panel keeps its highlighted code out of the initial DOM, which measurably
-   * shortens hydration.
-   */
+  /** Step ids expanded on first render. */
   initiallyExpanded?: string[];
 }
 
@@ -164,9 +149,7 @@ export function VerificationChecklist({ steps, initiallyExpanded = [] }: Verific
                 hidden={!isOpen}
                 className="mt-3 ml-7 space-y-4 pb-1 text-sm"
               >
-                {/* Panel content is mounted only while expanded: five collapsed
-                    panels of highlighted code would otherwise dominate the
-                    hydrated DOM and the style/layout cost on first load. */}
+                {/* mount only while open: collapsed highlighted code would bloat the hydrated DOM */}
                 {isOpen && (
                   <>
                     {step.intro && <p className="leading-6 text-muted-foreground">{renderInline(step.intro)}</p>}

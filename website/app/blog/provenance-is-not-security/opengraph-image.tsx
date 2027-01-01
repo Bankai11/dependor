@@ -1,8 +1,3 @@
-// website/app/blog/provenance-is-not-security/opengraph-image.tsx
-//
-// Same visual language as app/security/opengraph-image.tsx (dark gradient,
-// system sans, pill badge), with an amber badge because the post is the
-// caveat, not the checklist.
 import { ImageResponse } from 'next/og';
 
 export const alt = 'Provenance is not security. Origin and integrity, not a verdict.';

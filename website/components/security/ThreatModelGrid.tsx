@@ -1,15 +1,4 @@
-// website/components/security/ThreatModelGrid.tsx
-//
-// Server component. Receives already-parsed THREAT_MODEL.md data from the
-// page and renders the five in-scope attack classes as cards plus the
-// out-of-scope disclosure. No client JavaScript is involved: the reveal is
-// CSS and the disclosure is a native <details> element.
-//
-// Two deliberate departures from the stock shadcn pieces, both measured:
-// - Card headers are plain divs rather than <CardHeader>, whose
-//   `@container` query forced an extra layout pass per card.
-// - The out-of-scope list uses <details>/<summary> instead of the Base UI
-//   Accordion, which cost about 15 KB of hydrated JavaScript for one toggle.
+// plain divs and <details> instead of CardHeader/Accordion: one less layout pass per card, ~15 KB less hydrated JS
 import { ArrowRightIcon, ChevronDownIcon } from 'lucide-react';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
@@ -20,19 +9,12 @@ import { Card, CardContent } from '@/components/ui/card';
 
 export interface ThreatCard {
   id: string;
-  /** Display name used on the card. */
   name: string;
-  /** `2.1`, `2.2`, ... from THREAT_MODEL.md. */
   sectionNumber: string;
-  /** Section title from THREAT_MODEL.md. */
   sectionTitle: string;
-  /** The attacker summary sentence, rendered from markdown. */
   description: ReactNode;
-  /** The mitigation text, rendered from markdown. */
   mitigation: ReactNode;
-  /** Where the mitigation lives (file or setting), rendered from markdown. */
   where: ReactNode;
-  /** Link into the full threat model. */
   href: string;
 }
 

@@ -1,23 +1,11 @@
-# Release pipeline: build once, publish that exact tarball to npm with SLSA
-# provenance via Trusted Publishing (GitHub OIDC), then attach the same tarball
-# and its SHA-256 to the GitHub release so consumers can compare.
-#
-# One-time setup on npmjs.com (Package -> Settings -> Trusted Publisher):
-#   Provider:  GitHub Actions
-#   Owner:     Bankai11
-#   Repo:      dependor
-#   Workflow:  publish.yml          <- must match this file name exactly
-#   Env:       npm                  <- must match `environment:` below
-#
-# There is NO NPM_TOKEN secret anywhere in this repository. If someone adds
-# one, treat it as a regression (see THREAT_MODEL.md).
+# Publishes via npm Trusted Publishing (OIDC). The trusted publisher on npmjs.com
+# is bound to this file name and the `npm` environment; there is no NPM_TOKEN.
 name: Publish
 
 on:
   release:
     types: [published]
 
-# Default to no permissions; each job asks for exactly what it needs.
 permissions: {}
 
 env:
@@ -27,7 +15,6 @@ jobs:
   build:
     name: Build & verify tarball
     runs-on: ubuntu-latest
-    # The library lives in dependor-di/ of this monorepo.
     defaults:
       run:
         working-directory: dependor-di
@@ -52,8 +39,6 @@ jobs:
       - name: Install (lockfile only, no lifecycle scripts)
         run: npm ci --ignore-scripts
 
-      # The git tag (vX.Y.Z) must match package.json so provenance, the
-      # changelog and the registry all agree on what was released.
       - name: Tag matches package.json version
         id: meta
         env:
@@ -86,8 +71,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: npm-tarball
-          # Artifact paths resolve against the workspace root, not the job's
-          # working-directory.
+          # artifact paths ignore working-directory
           path: |
             dependor-di/${{ steps.meta.outputs.tarball }}
             dependor-di/${{ steps.meta.outputs.tarball }}.sha256
@@ -98,20 +82,15 @@ jobs:
     name: Publish to npm (Trusted Publishing + provenance)
     needs: build
     runs-on: ubuntu-latest
-    # No checkout here: the artifact is downloaded into dependor-di/ below so
-    # the publish step runs from the same directory the build job used.
+    # no checkout: the tarball artifact is downloaded into dependor-di/ below
     defaults:
       run:
         working-directory: dependor-di
-    # Protect this environment in repo settings (required reviewers) to add a
-    # human approval gate in front of every publish.
     environment:
       name: npm
       url: https://www.npmjs.com/package/@wireupjs/core/v/${{ needs.build.outputs.version }}
     permissions:
-      # SECURITY-SENSITIVE: `id-token: write` lets this job mint a short-lived
-      # OIDC token that npm exchanges for publish rights. No long-lived token.
-      id-token: write
+      id-token: write # OIDC token for npm Trusted Publishing
       contents: read
     steps:
       - name: Set up Node with npm registry
@@ -120,8 +99,6 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           registry-url: https://registry.npmjs.org
 
-      # Trusted Publishing requires npm >= 11.5.1. Node 24.22.2 ships 11.19.1;
-      # this guard fails loudly if the pinned Node ever changes that.
       - name: Verify npm supports Trusted Publishing
         run: |
           NPM_VERSION=$(npm --version)
@@ -141,9 +118,6 @@ jobs:
       - name: Verify tarball checksum
         run: sha256sum --check "${{ needs.build.outputs.tarball }}.sha256"
 
-      # Publishes the exact tarball built above. `--provenance` asks npm to
-      # generate and upload a Sigstore-signed SLSA attestation linking this
-      # tarball to this workflow run and commit.
       - name: Publish
         run: npm publish "./${{ needs.build.outputs.tarball }}" --provenance --access public
 
@@ -179,9 +153,7 @@ jobs:
         with:
           node-version: ${{ env.NODE_VERSION }}
 
-      # Pull the just-published version back from the registry and confirm
-      # (a) its SHA-256 matches what we built and (b) its registry signature
-      # and provenance attestation verify. Retries cover registry propagation.
+      # retries cover registry propagation
       - name: Verify published package (hash + npm audit signatures)
         env:
           VERSION: ${{ needs.build.outputs.version }}

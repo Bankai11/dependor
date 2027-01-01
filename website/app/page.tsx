@@ -3,8 +3,6 @@ import Link from 'next/link';
 
 import { buttonVariants } from '@/components/ui/button';
 
-// Placeholder home. The /security page is the deliverable; this exists so the
-// site has a root route and a path to it.
 export default function Home() {
   return (
     <main

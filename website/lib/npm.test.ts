@@ -1,4 +1,3 @@
-// website/lib/npm.test.ts
 import { createSign, generateKeyPairSync } from 'node:crypto';
 
 import { afterEach, describe, expect, it, vi } from 'vitest';

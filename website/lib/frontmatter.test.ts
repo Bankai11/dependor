@@ -1,4 +1,3 @@
-// website/lib/frontmatter.test.ts
 import { describe, expect, it } from 'vitest';
 
 import { parseFrontmatter } from './frontmatter';

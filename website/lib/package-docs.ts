@@ -1,9 +1,3 @@
-// website/lib/package-docs.ts
-//
-// Build-time readers for the frozen package documentation in dependor-di/.
-// Nothing here is invented: every string is lifted from package.json,
-// THREAT_MODEL.md, SECURITY.md or README.md. If the directory cannot be
-// found the build fails with a message naming the env var that points at it.
 import 'server-only';
 
 import { existsSync, readFileSync } from 'node:fs';
@@ -11,10 +5,7 @@ import path from 'node:path';
 
 import { slugify } from './markdown';
 
-/**
- * Where the package repository lives relative to the website. Override with
- * WIREUP_PACKAGE_DIR when the site is deployed from a different layout.
- */
+// override with WIREUP_PACKAGE_DIR when the site is deployed from a different layout
 export const PACKAGE_DIR = process.env.WIREUP_PACKAGE_DIR
   ? path.resolve(process.env.WIREUP_PACKAGE_DIR)
   : path.resolve(process.cwd(), '..', 'dependor-di');
@@ -32,7 +23,6 @@ export function readPackageDoc(file: PackageDoc): string {
 }
 
 export interface PackageMeta {
-  /** Exact npm package name, e.g. `@wireupjs/core`. */
   name: string;
   version: string;
   /** `https://github.com/owner/repo`, normalised from `repository.url`. */
@@ -89,11 +79,8 @@ export interface ThreatMitigation {
 export interface ThreatSection {
   /** `2.1`, `2.2`, ... */
   number: string;
-  /** Heading text without the number. */
   title: string;
-  /** Anchor id matching the heading rendered on /security/threat-model. */
   slug: string;
-  /** The italic attacker summary paragraph, or null if the section has none. */
   summary: string | null;
   mitigations: ThreatMitigation[];
   residualRisk: string | null;
@@ -101,15 +88,12 @@ export interface ThreatSection {
 
 export interface ThreatModel {
   sections: ThreatSection[];
-  /** Bullets under "Explicitly out of scope", verbatim markdown. */
   outOfScope: string[];
-  /** Task items under "Consumer checklist before adopting a new version", verbatim markdown. */
   consumerChecklist: string[];
   consumerChecklistSlug: string;
   outOfScopeSlug: string;
 }
 
-/** Join a list item with its indented continuation lines. */
 function collectListItems(lines: string[], marker: RegExp): string[] {
   const items: string[] = [];
   for (const line of lines) {
@@ -205,7 +189,7 @@ export function getThreatModel(): ThreatModel {
   return parseThreatModel(readPackageDoc('THREAT_MODEL.md'));
 }
 
-/** Extract the disclosure window from SECURITY.md so the page cannot drift from it. */
+// read from SECURITY.md so the page cannot drift from it
 export function getDisclosurePolicy(): { windowDays: number | null; advisoriesUrl: string | null } {
   const text = readPackageDoc('SECURITY.md');
   const days = /\*\*(\d+)-day coordinated disclosure\*\*/.exec(text);
