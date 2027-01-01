@@ -110,7 +110,7 @@ jobs:
           ' "$NPM_VERSION"
 
       - name: Download tarball artifact
-        uses: actions/download-artifact@v7
+        uses: actions/download-artifact@v8
         with:
           name: npm-tarball
           path: dependor-di
@@ -132,7 +132,7 @@ jobs:
       contents: write
     steps:
       - name: Download tarball artifact
-        uses: actions/download-artifact@v7
+        uses: actions/download-artifact@v8
         with:
           name: npm-tarball
           path: dependor-di
